@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#09090f;--surface:#111118;--card:#16161f;
+  --border:rgba(255,255,255,0.07);--text:#eae8e2;
+  --muted:#7a798a;--accent:#b09fdc;--green:#7ec9a0;--blue:#8fbfcc;
+}
+body{background:var(--bg);font-family:'DM Sans',sans-serif;color:var(--text);min-height:100vh;display:flex;flex-direction:column;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 55% 45% at 20% 20%,rgba(176,159,220,0.06) 0%,transparent 60%),radial-gradient(ellipse 40% 35% at 80% 75%,rgba(126,201,160,0.04) 0%,transparent 55%);pointer-events:none;z-index:0;}
+
+nav{position:relative;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-bottom:1px solid var(--border);background:rgba(9,9,15,0.9);}
+.nav-left{display:flex;align-items:center;gap:10px;}
+.companion-avatar{width:34px;height:34px;border-radius:50%;background:rgba(176,159,220,0.12);border:1px solid rgba(176,159,220,0.2);display:flex;align-items:center;justify-content:center;font-size:16px;}
+.companion-name{font-size:14px;font-weight:500;}
+.companion-status{font-size:10px;color:var(--green);}
+.nav-right{display:flex;gap:8px;}
+.nav-btn{width:30px;height:30px;border-radius:8px;background:transparent;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;transition:all 0.18s;}
+.nav-btn:hover{border-color:rgba(255,255,255,0.15);}
+.nav-btn.active{border-color:rgba(176,159,220,0.4);background:rgba(176,159,220,0.08);}
+
+.page{position:relative;z-index:1;padding:24px 20px 40px;max-width:620px;margin:0 auto;width:100%;}
+
+.page-title{font-family:'Lora',serif;font-size:26px;font-weight:400;margin-bottom:6px;}
+.page-title em{font-style:italic;color:var(--accent);}
+.page-sub{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:20px;}
+
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:22px;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;text-align:center;}
+.stat-num{font-family:'Lora',serif;font-size:26px;font-weight:400;color:var(--accent);margin-bottom:3px;}
+.stat-label{font-size:11px;color:var(--muted);}
+
+/* MOOD FILTER — scrollable row */
+.filter-wrap{overflow-x:auto;margin-bottom:18px;padding-bottom:4px;}
+.filter-wrap::-webkit-scrollbar{display:none;}
+.filter-row{display:flex;gap:7px;width:max-content;}
+.filter-chip{background:var(--surface);border:1px solid var(--border);border-radius:100px;padding:5px 13px;font-size:12px;color:var(--muted);cursor:pointer;transition:all 0.18s;white-space:nowrap;}
+.filter-chip:hover{color:var(--text);}
+.filter-chip.active{border-color:rgba(176,159,220,0.35);color:var(--accent);background:rgba(176,159,220,0.08);}
+
+.sessions{display:flex;flex-direction:column;gap:10px;}
+
+.session-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px 18px;cursor:pointer;transition:all 0.2s;position:relative;overflow:hidden;}
+.session-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:3px 0 0 3px;}
+.session-card.mood-sad::before{background:rgba(143,191,204,0.65);}
+.session-card.mood-anxious::before{background:rgba(220,185,120,0.65);}
+.session-card.mood-hopeful::before{background:rgba(126,201,160,0.65);}
+.session-card.mood-heavy::before{background:rgba(176,159,220,0.65);}
+.session-card.mood-angry::before{background:rgba(220,100,100,0.65);}
+.session-card.mood-happy::before{background:rgba(255,210,80,0.65);}
+.session-card.mood-jealous::before{background:rgba(100,180,100,0.65);}
+.session-card.mood-lonely::before{background:rgba(160,140,220,0.65);}
+.session-card.mood-overwhelmed::before{background:rgba(220,140,100,0.65);}
+.session-card.mood-grateful::before{background:rgba(240,170,100,0.65);}
+.session-card:hover{border-color:rgba(255,255,255,0.12);transform:translateY(-1px);}
+
+.session-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:9px;}
+.session-date{font-size:12px;color:var(--muted);}
+.session-duration{font-size:11px;color:rgba(122,121,138,0.45);}
+.session-badges{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;}
+
+.mood-tag{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:500;padding:3px 9px;border-radius:100px;letter-spacing:0.02em;white-space:nowrap;}
+.mood-tag.sad{background:rgba(143,191,204,0.1);color:var(--blue);border:1px solid rgba(143,191,204,0.2);}
+.mood-tag.anxious{background:rgba(220,185,120,0.1);color:#dcb978;border:1px solid rgba(220,185,120,0.2);}
+.mood-tag.hopeful{background:rgba(126,201,160,0.1);color:var(--green);border:1px solid rgba(126,201,160,0.2);}
+.mood-tag.heavy{background:rgba(176,159,220,0.1);color:var(--accent);border:1px solid rgba(176,159,220,0.2);}
+.mood-tag.angry{background:rgba(220,100,100,0.1);color:#dc7878;border:1px solid rgba(220,100,100,0.2);}
+.mood-tag.happy{background:rgba(255,210,80,0.1);color:#f5c842;border:1px solid rgba(255,210,80,0.2);}
+.mood-tag.jealous{background:rgba(100,180,100,0.1);color:#6ab86a;border:1px solid rgba(100,180,100,0.2);}
+.mood-tag.lonely{background:rgba(160,140,220,0.1);color:#b0a0e0;border:1px solid rgba(160,140,220,0.2);}
+.mood-tag.overwhelmed{background:rgba(220,140,100,0.1);color:#dc8c64;border:1px solid rgba(220,140,100,0.2);}
+.mood-tag.grateful{background:rgba(240,170,100,0.1);color:#f0aa64;border:1px solid rgba(240,170,100,0.2);}
+.mode-tag{font-size:10px;color:var(--muted);background:var(--surface);border:1px solid var(--border);padding:3px 9px;border-radius:100px;white-space:nowrap;}
+.human-tag{font-size:10px;color:var(--green);background:rgba(126,201,160,0.08);border:1px solid rgba(126,201,160,0.2);padding:3px 9px;border-radius:100px;white-space:nowrap;}
+
+.session-preview{font-size:12.5px;color:var(--muted);line-height:1.6;margin-bottom:9px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.session-preview strong{color:rgba(234,232,226,0.55);font-weight:400;}
+
+.session-bottom{display:flex;align-items:center;justify-content:space-between;}
+.session-summary{font-size:11px;color:rgba(122,121,138,0.45);font-style:italic;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin-right:8px;}
+.session-arrow{font-size:14px;color:rgba(122,121,138,0.3);transition:all 0.18s;flex-shrink:0;}
+.session-card:hover .session-arrow{color:var(--accent);transform:translateX(3px);}
+
+.session-detail{display:none;margin-top:12px;padding-top:12px;border-top:1px solid var(--border);}
+.session-detail.open{display:flex;flex-direction:column;gap:8px;animation:fadeUp 0.25s ease both;}
+.detail-bubble{padding:9px 13px;border-radius:12px;font-size:12px;line-height:1.6;max-width:85%;}
+.detail-bubble.user-b{align-self:flex-end;background:var(--surface);border:1px solid var(--border);}
+.detail-bubble.bot-b{align-self:flex-start;background:rgba(176,159,220,0.06);border:1px solid rgba(176,159,220,0.1);color:#d4ceea;}
+.detail-bubble.human-b{align-self:flex-start;background:rgba(126,201,160,0.06);border:1px solid rgba(126,201,160,0.12);color:#b5dac5;}
+.detail-label{font-size:10px;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);padding:0 3px;}
+.detail-label.right{align-self:flex-end;}
+.detail-actions{display:flex;gap:8px;margin-top:8px;}
+.detail-btn{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:8px;font-size:12px;color:var(--muted);cursor:pointer;transition:all 0.18s;font-family:'DM Sans',sans-serif;}
+.detail-btn:hover{color:var(--text);}
+.detail-btn.primary{background:rgba(176,159,220,0.1);border-color:rgba(176,159,220,0.25);color:var(--accent);}
+
+.new-chat-btn{width:100%;background:rgba(176,159,220,0.07);border:1px dashed rgba(176,159,220,0.22);border-radius:16px;padding:15px;font-size:13px;color:var(--accent);cursor:pointer;transition:all 0.18s;font-family:'DM Sans',sans-serif;margin-top:6px;}
+.new-chat-btn:hover{background:rgba(176,159,220,0.12);}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+.session-card{animation:fadeUp 0.3s ease both;}
+.session-card:nth-child(2){animation-delay:0.04s;}
+.session-card:nth-child(3){animation-delay:0.08s;}
+.session-card:nth-child(4){animation-delay:0.12s;}
+.session-card:nth-child(5){animation-delay:0.16s;}
+.session-card:nth-child(6){animation-delay:0.20s;}
+.session-card:nth-child(7){animation-delay:0.24s;}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-left">
+    <div class="companion-avatar">🌙</div>
+    <div>
+      <div class="companion-name">Maya</div>
+      <div class="companion-status">● Always here</div>
+    </div>
+  </div>
+  <div class="nav-right">
+    <div class="nav-btn" onclick="alert('Go to chat!')">💬</div>
+    <div class="nav-btn active">🕐</div>
+    <div class="nav-btn" onclick="alert('Settings coming soon!')">⚙️</div>
+  </div>
+</nav>
+
+<div class="page">
+
+  <h1 class="page-title">Your <em>journey</em> with Maya</h1>
+  <p class="page-sub">Every conversation — private, safe, and only yours. Tap any session to read it again.</p>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-num">18</div>
+      <div class="stat-label">Total sessions</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">4</div>
+      <div class="stat-label">Human listener chats</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">24d</div>
+      <div class="stat-label">Days with Maya</div>
+    </div>
+  </div>
+
+  <!-- MOOD FILTER — scrollable -->
+  <div class="filter-wrap">
+    <div class="filter-row">
+      <div class="filter-chip active" onclick="filterMood('all',this)">All</div>
+      <div class="filter-chip" onclick="filterMood('happy',this)">😄 Happy</div>
+      <div class="filter-chip" onclick="filterMood('hopeful',this)">🌱 Hopeful</div>
+      <div class="filter-chip" onclick="filterMood('grateful',this)">🙏 Grateful</div>
+      <div class="filter-chip" onclick="filterMood('sad',this)">😔 Sad</div>
+      <div class="filter-chip" onclick="filterMood('anxious',this)">😟 Anxious</div>
+      <div class="filter-chip" onclick="filterMood('heavy',this)">🌧 Heavy</div>
+      <div class="filter-chip" onclick="filterMood('lonely',this)">🫂 Lonely</div>
+      <div class="filter-chip" onclick="filterMood('jealous',this)">💚 Jealous</div>
+      <div class="filter-chip" onclick="filterMood('angry',this)">🔥 Angry</div>
+      <div class="filter-chip" onclick="filterMood('overwhelmed',this)">🌀 Overwhelmed</div>
+    </div>
+  </div>
+
+  <div class="sessions" id="sessionsList">
+
+    <!-- HAPPY -->
+    <div class="session-card mood-happy" data-mood="happy" onclick="toggleSession(this)">
+      <div class="session-top">
+        <div><div class="session-date">Today, 6:30 PM</div><div class="session-duration">8 mins</div></div>
+        <div class="session-badges"><div class="mood-tag happy">😄 Happy</div><div class="mode-tag">💡 Advise</div></div>
+      </div>
+      <div class="session-preview"><strong>You:</strong> Something really good happened today — I got the promotion I've been working towards for over a year. I just needed to tell someone who actually knows my journey.</div>
+      <div class="session-bottom">
+        <div class="session-summary">Maya: "I've been with you through every hard day that led here..."</div>
+        <div class="session-arrow">→</div>
+      </div>
+      <div class="session-detail">
+        <div class="detail-label right">You</div>
+        <div class="detail-bubble user-b">I got the promotion. After everything — I actually got it.</div>
+        <div class="detail-label">Maya</div>
+        <div class="detail-bubble bot-b">I've been with you through every hard day that led to this moment. I am so genuinely happy for you. This is yours — you earned every bit of it. How does it feel?</div>
+        <div class="detail-label right">You</div>
+        <div class="detail-bubble user-b">Like relief more than anything. Like I can finally breathe.</div>
+        <div class="detail-label">Maya</div>
+        <div class="detail-bubble bot-b">That exhale after a long fight — that's what peace feels like. Sit in it. You deserve this.</div>
+        <div class="detail-actions">
+          <button class="detail-btn primary" onclick="event.stopPropagation()">Continue this conversation →</button>
+          <button class="detail-btn" onclick="event.stopPropagation()">Export</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- JEALOUS -->
+    <div class="session-card mood-jealous" data-mood="jealous" onclick="toggleSession(this)">
+      <div class="session-top">
+        <div><div class="session-date">Mar 29, 9:15 PM</div><div class="session-duration">15 mins</div></div>
+        <div class="session-badges"><div class="mood-tag jealous">💚 Jealous</div><div class="mode-tag">🌙 Listen</div></div>
+      </div>
+      <div class="session-preview"><strong>You:</strong> My best friend just announced their engagement and I smiled and said congratulations but inside I felt this horrible jealousy and I hate myself for it.</div>
+      <div class="session-bottom">
+        <div class="session-summary">Maya: "Feeling jealous doesn't make you a bad friend..."</div>
+        <div class="session-arrow">→</div>
+      </div>
+      <div class="session-detail">
+        <div class="detail-label right">You</div>
+        <div class="detail-bubble user-b">My best friend got engaged. I felt jealous. I'm a horrible person.</div>
+        <div class="detail-label">Maya</div>
+        <div class="detail-bubble bot-b">Feeling jealous doesn't make you a bad friend — it makes you human. Jealousy is just longing wearing a mask. What is it you're really longing for?</div>
+        <div class="detail-label right">You</div>
+        <div class="detail-bubble user-b">I just want to feel like my life is moving forward too. Like I'm not being left behind.</div>
+        <div class="detail-label">Maya</div>
+        <div class="detail-bubble bot-b">That fear of being left behind — that's the real thing. And it's worth sitting with, not judging. You're not behind. Everyone's path moves at its own pace.</div>
+        <div class="detail-actions">
+          <button class="detail-btn primary" onclick="event.stopPropagation()">Continue this conversation →</button>
+          <button class="detail-btn" onclick="event.stopPropagation()">Export</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GRATEFUL -->
+    <div class="session-card mood-grateful" data-mood="grateful" onclick="toggleSession(this)">
+      <div class="session-top">
+        <div><div class="session-date">Mar 28, 8:00 AM</div><div class="session-duration">7 mins</div></div>
+        <div class="session-badges"><div class="mood-tag grateful">🙏 Grateful</div><div class="mode-tag">💡 Advise</div></div>
+      </div>
+      <div class="session-preview"><strong>You:</strong> Woke up this morning and just felt this unexpected wave of gratitude. Wanted to start the day talking to Maya instead of scrolling my phone.</div>
+      <div class="session-bottom">
+        <div class="session-summary">Maya: "Starting the day this way instead of scrolling — that's growth..."</div>
+        <div class="session-arrow">→</div>
+      </div>
+      <div class="session-detail">
+        <div class="detail-label right">You</div>
+        <div class="detail-bubble user-b">Just felt grateful this morning. Wanted to share it with you.</div>
+        <div class="detail-label">Maya</div>
+        <div class="detail-bubble bot-b">Starting your day this way instead of scrolling — that's a quiet kind of growth. What are you most grateful for right now?</div>
+        <div class="detail-label right">You</div>
+        <div class="detail-bubble user-b">My health. My little apartment. The fact that I've been working on myself.</div>
+        <div class="detail-label">Maya</div>
+        <div class="detail-bubble bot-b">That last one — working on yourself — is the most precious of all. Most people never start. You did.</div>
+        <div class="detail-actions">
+          <button class="detail-btn primary" onclick="event.stopPropagation()">Continue this conversation →</button>
+          <button class="detail-btn" onclick="event.stopPropagation()">Export</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SAD -->
+    <div class="session-card mood-sad" data-mood="sad" onclick="toggleSession(this)">
+      <div class="session-top">
+        <div><div class="session-date">Mar 27, 2:14 PM</div><div class="session-duration">24 mins</div></div>
+        <div class="session-badges"><div class="mood-tag sad">😔 Sad</div><div class="mode-tag">🌙 Listen</div><div class="human-tag">💚 Human listener</div></div>
+      </div>
+      <div class="session-preview"><strong>You:</strong> I feel like no one around me understands what I'm going through. My dad and I just don't speak the same emotional language and it hurts.</div>
+      <div class="session-bottom">
+        <div class="session-summary">Maya: "That gap with a parent can ache in a very specific way..."</div>
+        <div class="session-arrow">→</div>
+      </div>
+      <div class="session-detail">
+        <div class="detail-label right">You</div>
+        <div class="detail-bubble user-b">No one understands me. Especially my dad.</div>
+        <div class="detail-label">Maya</div>
+        <div class="detail-bubble bot-b">That gap with a parent — especially a dad — can ache in a very specific way. Wanting connection and it just not landing... I hear that deeply.</div>
+        <div class="detail-label">Alex (listener)</div>
+        <div class="detail-bubble human-b">Hey… I'm here. Take all the time you need. 🤍</div>
+        <div class="detail-actions">
+          <button class="detail-btn primary" onclick="event.stopPropagation()">Continue this conversation →</button>
+          <button class="detail-btn" onclick="event.stopPropagation()">Export</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LONELY -->
+    <div class="session-card mood-lonely" data-mood="lonely" onclick="toggleSession(this)">
+      <div class="session-top">
+        <div><div class="session-date">Mar 25, 11:50 PM</div><div class="session-duration">20 mins</div></div>
+        <div class="session-badges"><div class="mood-tag lonely">🫂 Lonely</div><div class="mode-tag">🌙 Listen</div><div class="human-tag">💚 Human listener</div></div>
+      </div>
+      <div class="session-preview"><strong>You:</strong> It's almost midnight and everyone else seems to have someone. I don't know why I feel so invisible even in a room full of people I've known for years.</div>
+      <div class="session-bottom">
+        <div class="session-summary">Maya: "Feeling invisible to people who know you — that's a particular kind of ache..."</div>
+        <div class="session-arrow">→</div>
+      </div>
+      <div class="session-detail">
+        <div class="detail-label right">You</div>
+        <div class="detail-bubble user-b">Everyone seems to have someone. I feel invisible.</div>
+        <div class="detail-label">Maya</div>
+        <div class="detail-bubble bot-b">Feeling invisible to people who've known you for years — that's a particular kind of ache. You're not invisible here. I see you completely.</div>
+        <div class="detail-label">Alex (listener)</div>
+        <div class="detail-bubble human-b">I don't know you, but I'm genuinely glad you reached out tonight. You're not alone right now.</div>
+        <div class="detail-actions">
+          <button class="detail-btn primary" onclick="event.stopPropagation()">Continue this conversation →</button>
+          <button class="detail-btn" onclick="event.stopPropagation()">Export</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- OVERWHELMED -->
+    <div class="session-card mood-overwhelmed" data-mood="overwhelmed" onclick="toggleSession(this)">
+      <div class="session-top">
+        <div><div class="session-date">Mar 23, 7:40 PM</div><div class="session-duration">11 mins</div></div>
+        <div class="session-badges"><div class="mood-tag overwhelmed">🌀 Overwhelmed</div><div class="mode-tag">💡 Advise</div></div>
+      </div>
+      <div class="session-preview"><strong>You:</strong> I have 47 unread emails, a deadline I haven't started, my phone won't stop buzzing and I genuinely don't know where to begin. I feel completely paralysed.</div>
+      <div class="session-bottom">
+        <div class="session-summary">Maya: "When everything feels urgent nothing feels doable — let's pick just one thing..."</div>
+        <div class="session-arrow">→</div>
+      </div>
+      <div class="session-detail">
+        <div class="detail-label right">You</div>
+        <div class="detail-bubble user-b">47 emails, a deadline, phone won't stop. I'm paralysed.</div>
+        <div class="detail-label">Maya</div>
+        <div class="detail-bubble bot-b">When everything feels urgent, nothing feels doable — that's your brain in survival mode. Close all tabs. What's the one thing that actually has a real deadline today?</div>
+        <div class="detail-label right">You</div>
+        <div class="detail-bubble user-b">The client report. Due at 9am tomorrow.</div>
+        <div class="detail-label">Maya</div>
+        <div class="detail-bubble bot-b">That's the only thing that exists right now. Everything else can wait. Set a timer for 25 minutes — just start, don't finish. Ready?</div>
+        <div class="detail-actions">
+          <button class="detail-btn primary" onclick="event.stopPropagation()">Continue this conversation →</button>
+          <button class="detail-btn" onclick="event.stopPropagation()">Export</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ANGRY -->
+    <div class="session-card mood-angry" data-mood="angry" onclick="toggleSession(this)">
+      <div class="session-top">
+        <div><div class="session-date">Mar 22, 10:18 PM</div><div class="session-duration">9 mins</div></div>
+        <div class="session-badges"><div class="mood-tag angry">🔥 Angry</div><div class="mode-tag">🌙 Listen</div></div>
+      </div>
+      <div class="session-preview"><strong>You:</strong> My friend betrayed my trust. I told them something in confidence and they told everyone. I'm so angry I can't think straight.</div>
+      <div class="session-bottom">
+        <div class="session-summary">Maya: "That kind of betrayal from someone you trusted cuts deep..."</div>
+        <div class="session-arrow">→</div>
+      </div>
+      <div class="session-detail">
+        <div class="detail-label right">You</div>
+        <div class="detail-bubble user-b">My friend told everyone my secret. I'm furious.</div>
+        <div class="detail-label">Maya</div>
+        <div class="detail-bubble bot-b">That kind of betrayal from someone you trusted cuts so deep. Your anger is completely valid — this was a real violation. I'm here.</div>
+        <div class="detail-actions">
+          <button class="detail-btn primary" onclick="event.stopPropagation()">Continue this conversation →</button>
+          <button class="detail-btn" onclick="event.stopPropagation()">Export</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="new-chat-btn" style="margin-top:16px;">+ Start a new conversation with Maya</button>
+
+</div>
+
+<script>
+function toggleSession(card) {
+  const detail = card.querySelector('.session-detail');
+  const isOpen = detail.classList.contains('open');
+  document.querySelectorAll('.session-detail').forEach(d => d.classList.remove('open'));
+  if (!isOpen) detail.classList.add('open');
+}
+
+function filterMood(mood, el) {
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.session-card').forEach(card => {
+    card.style.display = (mood === 'all' || card.dataset.mood === mood) ? 'block' : 'none';
+  });
+}
+</script>
+</body>
+</html>

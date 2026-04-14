@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#09090f;--surface:#111118;--card:#16161f;
+  --border:rgba(255,255,255,0.07);--text:#eae8e2;
+  --muted:#7a798a;--accent:#b09fdc;--green:#7ec9a0;--blue:#8fbfcc;
+}
+body{background:var(--bg);font-family:'DM Sans',sans-serif;color:var(--text);display:flex;flex-direction:column;min-height:100vh;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 50% 40% at 20% 30%,rgba(176,159,220,0.06) 0%,transparent 60%),radial-gradient(ellipse 40% 35% at 80% 70%,rgba(126,201,160,0.04) 0%,transparent 55%);pointer-events:none;z-index:0;}
+
+/* NAV */
+nav{position:relative;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-bottom:1px solid var(--border);background:rgba(9,9,15,0.9);}
+.nav-left{display:flex;align-items:center;gap:10px;}
+.companion-avatar{width:34px;height:34px;border-radius:50%;background:rgba(176,159,220,0.12);border:1px solid rgba(176,159,220,0.22);display:flex;align-items:center;justify-content:center;font-size:16px;}
+.companion-name{font-size:14px;font-weight:500;line-height:1.2;}
+.companion-status{font-size:10px;color:var(--green);}
+.nav-right{display:flex;align-items:center;gap:8px;}
+.nav-icon-btn{width:30px;height:30px;border-radius:8px;background:transparent;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;transition:all 0.18s;position:relative;}
+.nav-icon-btn:hover{border-color:rgba(255,255,255,0.15);}
+.history-badge{position:absolute;top:-4px;right:-4px;width:13px;height:13px;border-radius:50%;background:var(--accent);font-size:8px;color:#0d0b18;display:flex;align-items:center;justify-content:center;font-weight:700;}
+
+/* MODE BAR */
+.mode-bar{position:relative;z-index:9;display:flex;align-items:center;justify-content:center;gap:12px;padding:9px 20px;border-bottom:1px solid var(--border);background:rgba(9,9,15,0.7);}
+.mode-toggle{display:flex;background:var(--surface);border:1px solid var(--border);border-radius:100px;padding:3px;}
+.mode-btn{border:none;background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;padding:5px 16px;border-radius:100px;cursor:pointer;transition:all 0.22s;}
+.mode-btn.active-listen{background:rgba(176,159,220,0.15);color:var(--accent);border:1px solid rgba(176,159,220,0.25);}
+.mode-btn.active-advise{background:rgba(143,191,204,0.15);color:var(--blue);border:1px solid rgba(143,191,204,0.25);}
+.mode-hint{font-size:11px;color:var(--muted);}
+
+/* MESSAGES */
+.messages-area{position:relative;z-index:1;padding:18px 20px;display:flex;flex-direction:column;gap:16px;max-width:620px;margin:0 auto;width:100%;}
+
+.date-divider{text-align:center;font-size:11px;color:rgba(122,121,138,0.4);letter-spacing:0.05em;}
+
+.memory-pill{display:inline-flex;align-items:center;gap:6px;background:rgba(176,159,220,0.06);border:1px solid rgba(176,159,220,0.12);border-radius:100px;padding:4px 12px;font-size:11px;color:rgba(176,159,220,0.55);cursor:pointer;align-self:center;}
+.memory-pill:hover{background:rgba(176,159,220,0.1);}
+
+.bubble-wrap{display:flex;flex-direction:column;animation:fadeUp 0.3s ease both;}
+.bubble-wrap.user{align-items:flex-end;}
+.bubble-wrap.bot{align-items:flex-start;}
+.bubble-wrap.human-side{align-items:flex-start;}
+.bubble-wrap.center{align-items:center;}
+
+.sender{font-size:10px;letter-spacing:0.07em;text-transform:uppercase;color:var(--muted);margin-bottom:4px;padding:0 4px;}
+
+.bubble{padding:10px 15px;border-radius:15px;font-size:13px;line-height:1.65;max-width:84%;}
+.bubble-wrap.user .bubble{background:var(--surface);border:1px solid var(--border);border-bottom-right-radius:3px;}
+.bubble-wrap.bot .bubble{background:rgba(176,159,220,0.07);border:1px solid rgba(176,159,220,0.12);color:#d8d3ec;border-bottom-left-radius:3px;}
+.bubble-wrap.bot.advise-mode .bubble{background:rgba(143,191,204,0.07);border:1px solid rgba(143,191,204,0.12);color:#c5dde4;}
+.bubble-wrap.human-side .bubble{background:rgba(126,201,160,0.07);border:1px solid rgba(126,201,160,0.15);color:#b8dfc8;border-bottom-left-radius:3px;}
+.system-pill{background:var(--surface);border:1px solid var(--border);border-radius:100px;padding:5px 14px;font-size:11px;color:var(--muted);}
+
+/* HUMAN CARD */
+.human-card{background:rgba(126,201,160,0.07);border:1px solid rgba(126,201,160,0.2);border-radius:14px;padding:13px 15px;max-width:84%;}
+.human-card-label{font-size:10px;color:var(--green);letter-spacing:0.07em;text-transform:uppercase;margin-bottom:5px;}
+.human-card-text{font-size:12.5px;color:var(--text);line-height:1.55;margin-bottom:9px;}
+.human-card-btn{display:inline-block;background:rgba(126,201,160,0.15);border:1px solid rgba(126,201,160,0.35);color:var(--green);font-size:11px;font-weight:500;padding:6px 16px;border-radius:100px;cursor:pointer;transition:all 0.18s;}
+.human-card-btn:hover{background:rgba(126,201,160,0.25);}
+
+/* TYPING */
+.typing-indicator{display:flex;gap:5px;padding:11px 15px;background:rgba(176,159,220,0.07);border:1px solid rgba(176,159,220,0.12);border-radius:15px;border-bottom-left-radius:3px;width:fit-content;}
+.typing-indicator span{width:5px;height:5px;border-radius:50%;background:var(--accent);animation:blink 1.2s infinite;opacity:0.3;}
+.typing-indicator span:nth-child(2){animation-delay:0.2s;}
+.typing-indicator span:nth-child(3){animation-delay:0.4s;}
+@keyframes blink{0%,80%,100%{opacity:0.2;transform:scale(0.85);}40%{opacity:1;transform:scale(1.1);}}
+
+/* INPUT */
+.input-area{position:relative;z-index:10;padding:12px 20px 16px;border-top:1px solid var(--border);background:rgba(9,9,15,0.9);}
+.input-wrap{display:flex;align-items:flex-end;gap:8px;max-width:620px;margin:0 auto;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:9px 10px 9px 14px;transition:border-color 0.2s;}
+.input-wrap:focus-within{border-color:rgba(255,255,255,0.12);}
+textarea{flex:1;background:transparent;border:none;outline:none;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13.5px;line-height:1.5;resize:none;min-height:20px;max-height:90px;overflow-y:auto;}
+textarea::placeholder{color:var(--muted);}
+textarea::-webkit-scrollbar{display:none;}
+.send-btn{width:32px;height:32px;border-radius:9px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.18s;flex-shrink:0;}
+.send-btn.listen{background:rgba(176,159,220,0.15);color:var(--accent);}
+.send-btn.advise{background:rgba(143,191,204,0.15);color:var(--blue);}
+.send-btn:hover{transform:scale(1.08);filter:brightness(1.2);}
+.send-btn:disabled{opacity:0.3;cursor:not-allowed;transform:none;}
+.input-hint{text-align:center;font-size:10px;color:rgba(122,121,138,0.3);margin-top:7px;max-width:620px;margin-left:auto;margin-right:auto;}
+
+/* CONNECTING OVERLAY */
+.connecting-overlay{display:none;position:fixed;inset:0;background:rgba(9,9,15,0.94);z-index:200;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px;}
+.connecting-overlay.show{display:flex;animation:fadeIn 0.3s ease both;}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+.conn-icon{font-size:44px;margin-bottom:18px;animation:pulse2 1.5s infinite;}
+@keyframes pulse2{0%,100%{transform:scale(1);}50%{transform:scale(1.08);}}
+.conn-title{font-family:'Lora',serif;font-size:22px;font-weight:400;margin-bottom:8px;}
+.conn-title em{font-style:italic;color:var(--green);}
+.conn-sub{font-size:13px;color:var(--muted);line-height:1.7;max-width:280px;margin:0 auto 18px;}
+.conn-dots{display:flex;gap:8px;justify-content:center;margin-bottom:22px;}
+.conn-dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:connblink 1.4s infinite;}
+.conn-dot:nth-child(2){animation-delay:0.2s;}
+.conn-dot:nth-child(3){animation-delay:0.4s;}
+@keyframes connblink{0%,80%,100%{opacity:0.2;}40%{opacity:1;}}
+.conn-cancel{background:none;border:1px solid var(--border);border-radius:100px;padding:7px 20px;font-size:12px;color:var(--muted);cursor:pointer;}
+.conn-cancel:hover{color:var(--text);}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-left">
+    <div class="companion-avatar">🌙</div>
+    <div>
+      <div class="companion-name">Maya</div>
+      <div class="companion-status">● Always here</div>
+    </div>
+  </div>
+  <div class="nav-right">
+    <div class="nav-icon-btn" title="Past sessions" onclick="alert('Past sessions — next screen!')">
+      🕐
+      <div class="history-badge">3</div>
+    </div>
+    <div class="nav-icon-btn" title="Settings" onclick="alert('Settings coming soon!')">⚙️</div>
+  </div>
+</nav>
+
+<!-- MODE BAR -->
+<div class="mode-bar">
+  <div class="mode-toggle">
+    <button class="mode-btn active-listen" id="listenBtn" onclick="setMode('listen')">🌙 Just listen</button>
+    <button class="mode-btn" id="adviseBtn" onclick="setMode('advise')">💡 Advise me</button>
+  </div>
+  <div class="mode-hint" id="modeHint">Maya will only listen and reflect</div>
+</div>
+
+<!-- MESSAGES -->
+<div class="messages-area" id="messages">
+
+  <div class="date-divider">Today</div>
+
+  <div class="memory-pill" onclick="alert('Maya remembers: Last week you felt overwhelmed at work and talked about feeling disconnected from people.')">
+    🧠 Maya remembers your last conversation
+  </div>
+
+  <div class="bubble-wrap bot">
+    <div class="sender">Maya</div>
+    <div class="bubble">Hey, really glad you're here. 🤍<br/><br/>Last time we spoke you were going through a tough stretch. How have things been since? No pressure — just share whatever feels right.</div>
+  </div>
+
+  <div class="bubble-wrap user">
+    <div class="sender">You</div>
+    <div class="bubble">Still rough honestly. I feel like no one around me understands what I'm going through.</div>
+  </div>
+
+  <div class="bubble-wrap bot">
+    <div class="sender">Maya</div>
+    <div class="bubble">That feeling — surrounded by people but still completely unseen — is one of the loneliest places to be. It makes complete sense that it feels heavy.<br/><br/>Is there one person in particular you wish understood you more?</div>
+  </div>
+
+  <div class="bubble-wrap user">
+    <div class="sender">You</div>
+    <div class="bubble">My dad. We just don't speak the same language emotionally.</div>
+  </div>
+
+  <div class="bubble-wrap bot">
+    <div class="sender">Maya</div>
+    <div class="bubble">That gap with a parent — especially a dad — can ache in a very specific way. Wanting connection and it just not landing... I hear that deeply.</div>
+  </div>
+
+  <div class="bubble-wrap bot">
+    <div class="human-card">
+      <div class="human-card-label">💚 A real human wants to listen</div>
+      <div class="human-card-text">There's a volunteer listener available right now — completely anonymous, no judgment, no advice unless you want it. Just a human being, fully present with you.</div>
+      <div class="human-card-btn" onclick="connectListener()">Connect me with a listener →</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- INPUT -->
+<div class="input-area">
+  <div class="input-wrap">
+    <textarea id="userInput" placeholder="Talk to Maya..." rows="1" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+    <button class="send-btn listen" id="sendBtn" onclick="sendMessage()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+    </button>
+  </div>
+  <div class="input-hint">Everything stays between you and Maya &nbsp;·&nbsp; Enter to send</div>
+</div>
+
+<!-- CONNECTING OVERLAY -->
+<div class="connecting-overlay" id="connectingOverlay">
+  <div class="conn-icon">💚</div>
+  <h2 class="conn-title">Finding you a <em>listener...</em></h2>
+  <p class="conn-sub">Matching you with someone right now. Usually under 2 minutes. They won't know anything about you.</p>
+  <div class="conn-dots">
+    <div class="conn-dot"></div><div class="conn-dot"></div><div class="conn-dot"></div>
+  </div>
+  <button class="conn-cancel" onclick="cancelConnect()">Cancel</button>
+</div>
+
+<script>
+let currentMode = 'listen';
+let isLoading = false;
+let connectTimer = null;
+
+const RESPONSES = {
+  listen: [
+    "That sounds really hard. I'm right here with you — what feels heaviest about it right now?",
+    "I hear you. It makes complete sense you're feeling this way. Can you tell me more about what's been going on?",
+    "Thank you for sharing that. What's been sitting with you the most lately?",
+    "That feeling is so valid. Take your time — is there something specific that triggered this today?",
+  ],
+  advise: [
+    "I hear you, and what you're feeling makes complete sense. One thing that might help — give yourself permission to feel this without needing to fix it right away. Naming it out loud, like you just did, is already a step forward.",
+    "That's a really hard place to be. A gentle thought: sometimes when everything feels heavy, focusing on just the very next small thing helps more than looking at the whole picture. What's one tiny thing that feels manageable right now?",
+    "What you're going through is real and valid. Have you been able to carve out even 10 minutes just for yourself today — no phone, no obligations?",
+  ]
+};
+
+function setMode(mode) {
+  currentMode = mode;
+  document.getElementById('listenBtn').className = 'mode-btn' + (mode==='listen'?' active-listen':'');
+  document.getElementById('adviseBtn').className = 'mode-btn' + (mode==='advise'?' active-advise':'');
+  document.getElementById('modeHint').textContent = mode==='listen' ? 'Maya will only listen and reflect' : 'Maya will gently offer guidance';
+  document.getElementById('sendBtn').className = 'send-btn ' + mode;
+
+  const notice = document.createElement('div');
+  notice.className = 'bubble-wrap center';
+  notice.innerHTML = `<div class="system-pill">— Switched to ${mode} mode —</div>`;
+  document.getElementById('messages').appendChild(notice);
+  scrollBottom();
+}
+
+function autoResize(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,90)+'px';}
+function handleKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();}}
+function scrollBottom(){window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});}
+
+function addBubble(text, role) {
+  const msgs = document.getElementById('messages');
+  const wrap = document.createElement('div');
+  wrap.className = 'bubble-wrap ' + (role==='user'?'user':role==='human'?'human-side':'bot'+(currentMode==='advise'?' advise-mode':''));
+  const sender = document.createElement('div');
+  sender.className = 'sender';
+  sender.textContent = role==='user'?'You':role==='human'?'Alex (listener)':'Maya';
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+  bubble.innerHTML = text;
+  wrap.appendChild(sender);
+  wrap.appendChild(bubble);
+  msgs.appendChild(wrap);
+  scrollBottom();
+}
+
+function showTyping() {
+  const msgs = document.getElementById('messages');
+  const wrap = document.createElement('div');
+  wrap.id = 'typingWrap';
+  wrap.className = 'bubble-wrap bot';
+  const sender = document.createElement('div');
+  sender.className = 'sender';
+  sender.textContent = 'Maya';
+  const t = document.createElement('div');
+  t.className = 'typing-indicator';
+  t.innerHTML = '<span></span><span></span><span></span>';
+  wrap.appendChild(sender);
+  wrap.appendChild(t);
+  msgs.appendChild(wrap);
+  scrollBottom();
+}
+
+function removeTyping(){const t=document.getElementById('typingWrap');if(t)t.remove();}
+
+async function sendMessage(){
+  if(isLoading)return;
+  const input=document.getElementById('userInput');
+  const text=input.value.trim();
+  if(!text)return;
+  input.value='';input.style.height='auto';
+  addBubble(text,'user');
+  isLoading=true;
+  document.getElementById('sendBtn').disabled=true;
+  showTyping();
+  await new Promise(r=>setTimeout(r,1400+Math.random()*700));
+  removeTyping();
+  const pool=RESPONSES[currentMode];
+  addBubble(pool[Math.floor(Math.random()*pool.length)],'bot');
+  isLoading=false;
+  document.getElementById('sendBtn').disabled=false;
+  input.focus();
+}
+
+function connectListener(){
+  document.getElementById('connectingOverlay').classList.add('show');
+  connectTimer=setTimeout(()=>{
+    document.getElementById('connectingOverlay').classList.remove('show');
+    const msgs=document.getElementById('messages');
+    const sys=document.createElement('div');
+    sys.className='bubble-wrap center';
+    sys.innerHTML='<div class="system-pill">💚 Alex has joined — you\'re now connected</div>';
+    msgs.appendChild(sys);
+    setTimeout(()=>addBubble("Hey… I'm here. Take all the time you need. No rush at all. 🤍",'human'),800);
+    scrollBottom();
+  },3000);
+}
+
+function cancelConnect(){clearTimeout(connectTimer);document.getElementById('connectingOverlay').classList.remove('show');}
+</script>
+</body>
+</html>

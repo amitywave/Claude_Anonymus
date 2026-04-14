@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#09090f;--surface:#111118;--card:#16161f;
+  --border:rgba(255,255,255,0.07);--text:#eae8e2;
+  --muted:#7a798a;--accent:#b09fdc;--green:#7ec9a0;--blue:#8fbfcc;
+}
+body{background:var(--bg);font-family:'DM Sans',sans-serif;color:var(--text);min-height:100vh;display:flex;flex-direction:column;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 55% 45% at 20% 20%,rgba(176,159,220,0.07) 0%,transparent 60%),radial-gradient(ellipse 45% 40% at 80% 80%,rgba(143,191,204,0.06) 0%,transparent 55%);pointer-events:none;z-index:0;}
+
+nav{position:relative;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:16px 32px;border-bottom:1px solid var(--border);}
+.logo{font-family:'Lora',serif;font-size:18px;letter-spacing:0.08em;color:var(--text);text-decoration:none;}
+.logo span{color:var(--accent);}
+.step-indicator{display:flex;align-items:center;gap:8px;}
+.step{width:28px;height:4px;border-radius:100px;background:var(--border);}
+.step.done{background:var(--green);}
+.step.active{background:var(--accent);}
+.step-label{font-size:11px;color:var(--muted);margin-left:4px;}
+
+.page{flex:1;display:flex;align-items:flex-start;justify-content:center;padding:28px 20px 40px;position:relative;z-index:1;overflow-y:auto;}
+
+.setup-wrap{width:100%;max-width:520px;}
+
+/* HEADER */
+.setup-header{text-align:center;margin-bottom:28px;}
+.setup-eyebrow{font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--accent);margin-bottom:10px;}
+.setup-title{font-family:'Lora',serif;font-size:clamp(24px,4vw,34px);font-weight:400;line-height:1.25;margin-bottom:10px;}
+.setup-title em{font-style:italic;color:var(--accent);}
+.setup-sub{font-size:13px;color:var(--muted);line-height:1.65;max-width:380px;margin:0 auto;}
+
+/* AVATAR PREVIEW */
+.avatar-preview{display:flex;flex-direction:column;align-items:center;margin-bottom:28px;}
+.avatar-big{width:88px;height:88px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:36px;border:2px solid rgba(176,159,220,0.3);background:rgba(176,159,220,0.08);margin-bottom:10px;transition:all 0.3s;position:relative;}
+.avatar-big::after{content:'';position:absolute;inset:-4px;border-radius:50%;border:1px solid rgba(176,159,220,0.15);}
+.avatar-name-preview{font-family:'Lora',serif;font-size:18px;font-weight:400;color:var(--text);min-height:26px;transition:all 0.2s;}
+.avatar-name-preview em{font-style:italic;color:var(--accent);}
+.avatar-tone-preview{font-size:11px;color:var(--muted);letter-spacing:0.05em;margin-top:2px;}
+
+/* CARD */
+.setup-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:28px;margin-bottom:14px;}
+.card-label{font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.card-label-num{width:18px;height:18px;border-radius:50%;background:rgba(176,159,220,0.12);border:1px solid rgba(176,159,220,0.2);font-size:10px;color:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:500;flex-shrink:0;}
+
+/* NAME INPUT */
+.name-input-wrap{position:relative;}
+.name-input{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 18px;font-family:'DM Sans',sans-serif;font-size:16px;color:var(--text);outline:none;transition:border-color 0.2s;letter-spacing:0.02em;}
+.name-input::placeholder{color:rgba(122,121,138,0.4);}
+.name-input:focus{border-color:rgba(176,159,220,0.4);}
+.name-suggestions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.name-chip{background:var(--surface);border:1px solid var(--border);border-radius:100px;padding:5px 14px;font-size:12px;color:var(--muted);cursor:pointer;transition:all 0.18s;}
+.name-chip:hover{border-color:rgba(176,159,220,0.35);color:var(--accent);}
+.name-hint{font-size:11px;color:rgba(122,121,138,0.4);margin-top:10px;}
+
+/* TONE SELECTOR */
+.tone-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.tone-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 12px;text-align:center;cursor:pointer;transition:all 0.2s;position:relative;}
+.tone-card:hover{border-color:rgba(255,255,255,0.13);}
+.tone-card.selected{border-color:rgba(176,159,220,0.45);background:rgba(176,159,220,0.07);}
+.tone-card.selected .tone-name{color:var(--accent);}
+.tone-emoji{font-size:22px;margin-bottom:8px;display:block;}
+.tone-name{font-size:13px;font-weight:500;margin-bottom:4px;}
+.tone-desc{font-size:11px;color:var(--muted);line-height:1.5;}
+.tone-check{position:absolute;top:8px;right:8px;width:16px;height:16px;border-radius:50%;background:var(--accent);display:none;align-items:center;justify-content:center;}
+.tone-card.selected .tone-check{display:flex;}
+.tone-check::after{content:'✓';font-size:9px;color:#0d0b18;font-weight:700;}
+
+/* AVATAR GRID */
+.avatar-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;}
+.avatar-opt{width:100%;aspect-ratio:1;border-radius:12px;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer;transition:all 0.18s;}
+.avatar-opt:hover{border-color:rgba(255,255,255,0.15);transform:scale(1.05);}
+.avatar-opt.selected{border-color:rgba(176,159,220,0.45);background:rgba(176,159,220,0.08);transform:scale(1.08);}
+
+/* PERSONALITY */
+.personality-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.personality-opt{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 14px;cursor:pointer;transition:all 0.18s;display:flex;align-items:flex-start;gap:10px;}
+.personality-opt:hover{border-color:rgba(255,255,255,0.13);}
+.personality-opt.selected{border-color:rgba(126,201,160,0.4);background:rgba(126,201,160,0.06);}
+.personality-opt.selected .pers-name{color:var(--green);}
+.pers-emoji{font-size:16px;flex-shrink:0;margin-top:1px;}
+.pers-name{font-size:12px;font-weight:500;margin-bottom:2px;}
+.pers-desc{font-size:11px;color:var(--muted);line-height:1.4;}
+
+/* SUBMIT */
+.btn-submit{width:100%;background:var(--accent);color:#0d0b18;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;padding:14px;border-radius:12px;border:none;cursor:pointer;transition:all 0.2s;letter-spacing:0.01em;margin-top:6px;}
+.btn-submit:hover{filter:brightness(1.08);transform:translateY(-1px);}
+.btn-submit:disabled{opacity:0.4;cursor:not-allowed;transform:none;}
+
+/* DONE OVERLAY */
+.done-overlay{display:none;position:fixed;inset:0;background:rgba(9,9,15,0.92);z-index:200;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px;}
+.done-overlay.show{display:flex;animation:fadeIn 0.4s ease both;}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+.done-avatar{font-size:56px;margin-bottom:20px;animation:bounceIn 0.5s 0.2s ease both;opacity:0;}
+@keyframes bounceIn{from{opacity:0;transform:scale(0.7);}to{opacity:1;transform:scale(1);}}
+.done-title{font-family:'Lora',serif;font-size:28px;font-weight:400;margin-bottom:10px;}
+.done-title em{font-style:italic;color:var(--accent);}
+.done-sub{font-size:14px;color:var(--muted);line-height:1.7;max-width:340px;margin:0 auto 28px;}
+.btn-done{background:var(--accent);color:#0d0b18;font-size:14px;font-weight:500;padding:13px 36px;border-radius:100px;border:none;cursor:pointer;transition:all 0.2s;}
+.btn-done:hover{filter:brightness(1.08);}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+.setup-card{animation:fadeUp 0.35s ease both;}
+.setup-card:nth-child(2){animation-delay:0.05s;}
+.setup-card:nth-child(3){animation-delay:0.1s;}
+.setup-card:nth-child(4){animation-delay:0.15s;}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#" class="logo">anon<span>.</span>space</a>
+  <div class="step-indicator">
+    <div class="step done"></div>
+    <div class="step done"></div>
+    <div class="step active"></div>
+    <div class="step"></div>
+    <span class="step-label">Step 3 of 4 — Set up your companion</span>
+  </div>
+</nav>
+
+<div class="page">
+  <div class="setup-wrap">
+
+    <div class="setup-header">
+      <div class="setup-eyebrow">Almost there</div>
+      <h1 class="setup-title">Meet your <em>companion.</em></h1>
+      <p class="setup-sub">Make them yours — give them a name, a voice, a personality. They'll remember everything you share.</p>
+    </div>
+
+    <!-- AVATAR PREVIEW -->
+    <div class="avatar-preview">
+      <div class="avatar-big" id="avatarBig">🌙</div>
+      <div class="avatar-name-preview" id="namePreview"><em>Your companion</em></div>
+      <div class="avatar-tone-preview" id="tonePreview">Choose a tone below</div>
+    </div>
+
+    <!-- STEP 1: NAME -->
+    <div class="setup-card">
+      <div class="card-label"><div class="card-label-num">1</div> Give them a name</div>
+      <div class="name-input-wrap">
+        <input class="name-input" type="text" id="nameInput" placeholder="Type a name..." maxlength="20" oninput="updateName(this.value)"/>
+      </div>
+      <div class="name-suggestions">
+        <div class="name-chip" onclick="pickName('Maya')">Maya</div>
+        <div class="name-chip" onclick="pickName('Aria')">Aria</div>
+        <div class="name-chip" onclick="pickName('Leo')">Leo</div>
+        <div class="name-chip" onclick="pickName('Sage')">Sage</div>
+        <div class="name-chip" onclick="pickName('Nova')">Nova</div>
+        <div class="name-chip" onclick="pickName('Kai')">Kai</div>
+        <div class="name-chip" onclick="pickName('River')">River</div>
+        <div class="name-chip" onclick="pickName('Sol')">Sol</div>
+      </div>
+      <p class="name-hint">You can change this anytime in settings</p>
+    </div>
+
+    <!-- STEP 2: TONE -->
+    <div class="setup-card">
+      <div class="card-label"><div class="card-label-num">2</div> Choose a voice tone</div>
+      <div class="tone-grid">
+        <div class="tone-card" onclick="pickTone(this,'feminine','She / Her')">
+          <div class="tone-check"></div>
+          <span class="tone-emoji">🌸</span>
+          <div class="tone-name">Feminine</div>
+          <div class="tone-desc">Warm, nurturing, gentle</div>
+        </div>
+        <div class="tone-card selected" onclick="pickTone(this,'neutral','They / Them')">
+          <div class="tone-check"></div>
+          <span class="tone-emoji">🌿</span>
+          <div class="tone-name">Neutral</div>
+          <div class="tone-desc">Calm, grounded, open</div>
+        </div>
+        <div class="tone-card" onclick="pickTone(this,'masculine','He / Him')">
+          <div class="tone-check"></div>
+          <span class="tone-emoji">🌊</span>
+          <div class="tone-name">Masculine</div>
+          <div class="tone-desc">Steady, direct, strong</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 3: AVATAR -->
+    <div class="setup-card">
+      <div class="card-label"><div class="card-label-num">3</div> Pick an avatar</div>
+      <div class="avatar-grid">
+        <div class="avatar-opt selected" onclick="pickAvatar(this,'🌙')">🌙</div>
+        <div class="avatar-opt" onclick="pickAvatar(this,'🌿')">🌿</div>
+        <div class="avatar-opt" onclick="pickAvatar(this,'✨')">✨</div>
+        <div class="avatar-opt" onclick="pickAvatar(this,'🌊')">🌊</div>
+        <div class="avatar-opt" onclick="pickAvatar(this,'🌸')">🌸</div>
+        <div class="avatar-opt" onclick="pickAvatar(this,'🔮')">🔮</div>
+        <div class="avatar-opt" onclick="pickAvatar(this,'🌻')">🌻</div>
+        <div class="avatar-opt" onclick="pickAvatar(this,'🍃')">🍃</div>
+        <div class="avatar-opt" onclick="pickAvatar(this,'💫')">💫</div>
+        <div class="avatar-opt" onclick="pickAvatar(this,'🌈')">🌈</div>
+        <div class="avatar-opt" onclick="pickAvatar(this,'🕊️')">🕊️</div>
+        <div class="avatar-opt" onclick="pickAvatar(this,'🌺')">🌺</div>
+      </div>
+    </div>
+
+    <!-- STEP 4: PERSONALITY -->
+    <div class="setup-card">
+      <div class="card-label"><div class="card-label-num">4</div> Default mode — how should they greet you?</div>
+      <div class="personality-grid">
+        <div class="personality-opt selected" onclick="pickPersonality(this)">
+          <div class="pers-emoji">👂</div>
+          <div>
+            <div class="pers-name">Start by listening</div>
+            <div class="pers-desc">They'll ask if you want to talk before doing anything</div>
+          </div>
+        </div>
+        <div class="personality-opt" onclick="pickPersonality(this)">
+          <div class="pers-emoji">💡</div>
+          <div>
+            <div class="pers-name">Ready to advise</div>
+            <div class="pers-desc">They'll be ready to offer gentle guidance right away</div>
+          </div>
+        </div>
+        <div class="personality-opt" onclick="pickPersonality(this)">
+          <div class="pers-emoji">🤗</div>
+          <div>
+            <div class="pers-name">Warm check-in</div>
+            <div class="pers-desc">They'll always ask how you're feeling first</div>
+          </div>
+        </div>
+        <div class="personality-opt" onclick="pickPersonality(this)">
+          <div class="pers-emoji">🎯</div>
+          <div>
+            <div class="pers-name">Let me decide</div>
+            <div class="pers-desc">You pick listen or advise mode each session yourself</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-submit" id="submitBtn" onclick="handleFinish()">Meet my companion →</button>
+
+  </div>
+</div>
+
+<!-- DONE OVERLAY -->
+<div class="done-overlay" id="doneOverlay">
+  <div class="done-avatar" id="doneAvatar">🌙</div>
+  <h2 class="done-title">Say hello to <em id="doneName">your companion</em>.</h2>
+  <p class="done-sub" id="doneSub">They're ready to listen. Take a breath — this space is completely yours.</p>
+  <button class="btn-done" onclick="goToChat()">Start talking →</button>
+</div>
+
+<script>
+  let state = { name:'', avatar:'🌙', tone:'They / Them' };
+
+  function updateName(val) {
+    state.name = val.trim();
+    const preview = document.getElementById('namePreview');
+    preview.innerHTML = val.trim()
+      ? `<em>${val.trim()}</em>`
+      : `<em style="color:var(--muted)">Your companion</em>`;
+  }
+
+  function pickName(name) {
+    document.getElementById('nameInput').value = name;
+    updateName(name);
+    document.getElementById('nameInput').focus();
+  }
+
+  function pickTone(el, tone, pronouns) {
+    document.querySelectorAll('.tone-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    state.tone = pronouns;
+    document.getElementById('tonePreview').textContent = pronouns;
+  }
+
+  function pickAvatar(el, emoji) {
+    document.querySelectorAll('.avatar-opt').forEach(a => a.classList.remove('selected'));
+    el.classList.add('selected');
+    state.avatar = emoji;
+    document.getElementById('avatarBig').textContent = emoji;
+  }
+
+  function pickPersonality(el) {
+    document.querySelectorAll('.personality-opt').forEach(p => p.classList.remove('selected'));
+    el.classList.add('selected');
+  }
+
+  function handleFinish() {
+    const name = document.getElementById('nameInput').value.trim() || 'your companion';
+    document.getElementById('doneAvatar').textContent = state.avatar;
+    document.getElementById('doneName').textContent = name;
+    document.getElementById('doneSub').textContent =
+      `${name} is ready to listen. Take a breath — this space is completely yours, always.`;
+    document.getElementById('doneOverlay').classList.add('show');
+    // Animate avatar after short delay
+    setTimeout(() => {
+      document.getElementById('doneAvatar').style.opacity = '1';
+    }, 50);
+  }
+
+  function goToChat() {
+    document.getElementById('doneOverlay').classList.remove('show');
+    // In real app: navigate to chat screen
+  }
+</script>
+</body>
+</html>
